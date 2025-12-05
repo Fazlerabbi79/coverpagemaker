@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Cover Page Generator</title>
+    <!-- Load Tailwind CSS for modern, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a print-only style for the cover page, ensuring only the page itself prints */
+        @media print {
+            body > * {
+                display: none;
+            }
+            #coverPage, #coverPage * {
+                display: block !important;
+                visibility: visible !important;
+            }
+            #coverPage {
+                /* Ensure it takes up a standard A4 page size for professional printing */
+                width: 210mm; /* A4 width */
+                height: 297mm; /* A4 height */
+                margin: 0 auto;
+                padding: 30mm;
+                box-shadow: none; /* Remove shadow for printing */
+                font-family: 'Times New Roman', serif; /* Classic academic font */
+            }
+
+            /* Hide the button when printing */
+            .print-hidden {
+                display: none !important;
+            }
+        }
+
+        /* Base styles for the generator view */
+        #coverPage {
+            min-height: 297mm;
+            width: 210mm;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        /* Use Inter font for the UI/App, but Times New Roman for the printed page */
+        body {
+            font-family: "Inter", sans-serif;
+        }
+    </style>
+    <!-- Use Inter font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10 p-6 bg-white rounded-xl shadow-lg">
+            <h1 class="text-3xl font-extrabold text-blue-700">Assignment Cover Page Generator</h1>
+            <p class="text-gray-500 mt-2">Enter your details and instantly generate a professional, printable cover page.</p>
+        </header>
+
+        <main class="grid lg:grid-cols-2 gap-8">
+            <!-- Input Form (Left Column) -->
+            <div id="formSection" class="bg-white p-6 md:p-8 rounded-xl shadow-xl h-fit sticky top-8">
+                <h2 class="text-2xl font-semibold mb-6 text-gray-800 border-b pb-3">Assignment Details</h2>
+                
+                <!-- Input fields -->
+                <div class="space-y-4">
+                    <label class="block">
+                        <span class="text-sm font-medium text-gray-700">Student Name:</span>
+                        <input type="text" id="studentName" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border" placeholder="e.g., Alex Johnson" value="Alex Johnson">
+                    </label>
+                    <label class="block">
+                        <span class="text-sm font-medium text-gray-700">Student ID/Number:</span>
+                        <input type="text" id="studentId" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border" placeholder="e.g., 202412345" value="202412345">
+                    </label>
+                    <label class="block">
+                        <span class="text-sm font-medium text-gray-700">Course/Subject Name:</span>
+                        <input type="text" id="courseName" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border" placeholder="e.g., Computer Science 101" value="Data Structures and Algorithms">
+                    </label>
+                    <label class="block">
+                        <span class="text-sm font-medium text-gray-700">Assignment Title:</span>
+                        <input type="text" id="assignmentTitle" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border" placeholder="e.g., Final Project Report" value="Analysis of Sorting Algorithms Performance">
+                    </label>
+                    <label class="block">
+                        <span class="text-sm font-medium text-gray-700">Professor/Instructor Name:</span>
+                        <input type="text" id="instructorName" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border" placeholder="e.g., Dr. Evelyn Reed" value="Dr. Evelyn Reed">
+                    </label>
+                    <label class="block">
+                        <span class="text-sm font-medium text-gray-700">Submission Date:</span>
+                        <input type="date" id="submissionDate" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border" value="2025-01-15">
+                    </label>
+                </div>
+                
+                <button onclick="generateCoverPage()" class="w-full mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md transition duration-200">
+                    Update Cover Page
+                </button>
+            </div>
+
+            <!-- Cover Page Preview (Right Column) -->
+            <div class="lg:col-span-1 flex flex-col items-center">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 print-hidden">Live Preview (A4 Size)</h2>
+                
+                <!-- The dynamically generated cover page area -->
+                <div id="coverPage" class="bg-white flex flex-col justify-between items-center p-12 lg:p-16 text-gray-800 mb-6 relative">
+                    <!-- Content will be injected here -->
+                </div>
+                
+                <!-- Print/Save Button -->
+                <button onclick="window.print()" class="print-hidden bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-200 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m0 0h6m-6 0v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2m4 0h6m-6 0v2a2 2 0 002 2h2m0 0v-2m2-8a2 2 0 012-2h2a2 2 0 012 2v2M8 12h8" />
+                    </svg>
+                    Print or Save as PDF
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Function to format the date input (YYYY-MM-DD) into a nicer, readable format
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            try {
+                const date = new Date(dateString);
+                // Options for a professional date format
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return date.toLocaleDateString('en-US', options);
+            } catch (e) {
+                return dateString;
+            }
+        }
+
+        // Main function to generate the cover page content
+        function generateCoverPage() {
+            // 1. Get all the input values
+            const studentName = document.getElementById('studentName').value;
+            const studentId = document.getElementById('studentId').value;
+            const courseName = document.getElementById('courseName').value;
+            const assignmentTitle = document.getElementById('assignmentTitle').value;
+            const instructorName = document.getElementById('instructorName').value;
+            const submissionDate = formatDate(document.getElementById('submissionDate').value);
+
+            // 2. Get the cover page container
+            const coverPageContainer = document.getElementById('coverPage');
+
+            // 3. Define the HTML structure for the cover page
+            // This uses basic HTML tags and Tailwind classes to create a clean, centered layout.
+            const coverPageHTML = `
+                <!-- Top Section: Course/University Details -->
+                <div class="text-center w-full mt-12 md:mt-24">
+                    <p class="text-lg font-semibold uppercase tracking-widest text-gray-600">
+                        [University / Institution Name]
+                    </p>
+                    <h2 class="text-2xl font-bold text-gray-700 mt-1">
+                        ${courseName || 'Course/Subject Name'}
+                    </h2>
+                    <div class="h-px w-24 bg-blue-700 mx-auto mt-4 mb-8"></div>
+                </div>
+
+                <!-- Middle Section: Assignment Title (The main focus) -->
+                <div class="text-center flex-grow flex items-center justify-center">
+                    <div>
+                        <p class="text-xl font-medium text-gray-500 mb-3 uppercase tracking-wider">
+                            Assignment Title:
+                        </p>
+                        <h1 class="text-5xl font-extrabold text-blue-800 leading-tight">
+                            ${assignmentTitle || 'ASSIGNMENT TITLE HERE'}
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Bottom Section: Student and Instructor Details -->
+                <div class="text-left w-full mb-12 md:mb-24">
+                    <div class="space-y-3">
+                        <div class="flex">
+                            <span class="w-32 font-semibold text-gray-700">Submitted By:</span>
+                            <span class="font-medium">${studentName || 'Student Name'}</span>
+                        </div>
+                        <div class="flex">
+                            <span class="w-32 font-semibold text-gray-700">Student ID:</span>
+                            <span class="font-medium">${studentId || 'ID Number'}</span>
+                        </div>
+                        <div class="flex">
+                            <span class="w-32 font-semibold text-gray-700">Instructor:</span>
+                            <span class="font-medium">${instructorName || 'Instructor Name'}</span>
+                        </div>
+                        <div class="flex">
+                            <span class="w-32 font-semibold text-gray-700">Date:</span>
+                            <span class="font-medium">${submissionDate || 'Submission Date'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 4. Update the container with the new content
+            coverPageContainer.innerHTML = coverPageHTML;
+        }
+
+        // Generate the page content on load using the default values
+        window.onload = generateCoverPage;
+    </script>
+</body>
+</html>
